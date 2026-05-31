@@ -1,26 +1,22 @@
 import React, { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
-function Logout({ onLogoutSuccess }) {
+export default function Logout() {
+  const navigate = useNavigate();
+
   useEffect(() => {
-    const processSessionTermination = async () => {
-      try {
-        await axios.post('http://localhost:5000/api/logout');
-      } catch (err) {
-        console.error("Session token missing or expired early.", err);
-      } finally {
-        onLogoutSuccess();
-      }
-    };
-    processSessionTermination();
-  }, [onLogoutSuccess]);
+    axios.post('/auth/logout')
+      .then(() => navigate('/login'))
+      .catch(() => navigate('/login'));
+  }, [navigate]);
 
   return (
-    <div className="flex flex-col items-center justify-center py-12 space-y-3">
-      <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-      <p className="text-sm text-slate-500 font-bold tracking-wide animate-pulse">Safely terminating active server encryption cookie strings...</p>
+    <div className="flex items-center justify-center p-12">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mx-auto mb-4"></div>
+        <p className="text-gray-600 font-medium">De-authenticating session frame safely...</p>
+      </div>
     </div>
   );
 }
-
-export default Logout;

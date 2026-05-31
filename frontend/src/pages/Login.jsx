@@ -1,103 +1,75 @@
 import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom'; // Twayongeyemo 'Link'
 import axios from 'axios';
 
-function Login({ onLoginSuccess, onNavigateToRegister }) {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+export default function Login() {
+  const [formData, setFormData] = useState({ username: '', password: '' });
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
 
-  const handleLoginSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
-    setErrorMessage('');
-
     try {
-      
-      const response = await axios.post('http://localhost:5000/api/login', { 
-        username, 
-        password 
-      });
-      
-      
-      onLoginSuccess(response.data.user);
-
-    } catch (error) {
-      setErrorMessage(
-        error.response?.data?.message || 'Access Denied. Check your username and password.'
-      );
-    } finally {
-      setIsLoading(false);
+      await axios.post('/auth/login', formData);
+      navigate('/'); 
+    } catch (err) {
+      setError(err.response?.data?.message || 'Username cyangwa Password ntabwo bbyo.');
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
-      <div className="bg-white p-6 md:p-8 rounded-xl shadow-2xl w-full max-w-sm border border-slate-200">
-        <div className="text-center mb-6">
-          <h2 className="text-2xl font-black text-slate-900 tracking-tight">Login Page</h2>
-  
-        </div>
+    <div className="flex items-center justify-center min-h-screen bg-slate-900 px-4">
+      <div className="w-full max-w-md p-8 bg-white rounded-xl shadow-xl">
+        <h2 className="text-2xl font-bold text-center text-slate-800 mb-6">HR Login</h2>
         
-        {errorMessage && (
-          <div className="bg-rose-50 text-rose-600 text-xs p-3 rounded-lg border border-rose-200 font-semibold mb-4">
-            {errorMessage}
+        {error && (
+          <div className="p-3 mb-4 text-sm text-red-700 bg-red-100 rounded-lg text-center">
+            {error}
           </div>
         )}
         
-        <form onSubmit={handleLoginSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-              Username
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
             <input 
               type="text" 
-              className="w-full border border-slate-300 p-2.5 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all" 
-              placeholder="Enter your username"
-              value={username} 
-              onChange={e => setUsername(e.target.value)} 
               required 
+              value={formData.username}
+              className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-teal-500"
+              onChange={e => setFormData({...formData, username: e.target.value})} 
             />
           </div>
-          
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-              Password
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
             <input 
               type="password" 
-              className="w-full border border-slate-300 p-2.5 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all" 
-              placeholder="Enter your password"
-              value={password} 
-              onChange={e => setPassword(e.target.value)} 
               required 
+              value={formData.password}
+              className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-teal-500"
+              onChange={e => setFormData({...formData, password: e.target.value})} 
             />
           </div>
           
-          <button 
-            type="submit" 
-            disabled={isLoading}
-            className={`w-full bg-indigo-600 hover:bg-indigo-700 text-white p-2.5 rounded-md font-bold text-sm tracking-wide transition shadow-md ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
-          >
-            {isLoading ? 'Verifying Credentials...' : ' Login'}
+          {/* Akabuto ko kwinjira */}
+          <button type="submit" className="w-full py-2.5 bg-teal-600 text-white font-semibold rounded-lg hover:bg-teal-700 transition shadow-sm">
+            Sign In
           </button>
         </form>
 
-        <div className="mt-4 pt-4 border-t border-slate-100 text-center">
-          <p className="text-xs text-slate-500">
-            Need an account?{' '}
-            <button 
-              type="button" 
-              onClick={onNavigateToRegister} 
-              className="font-bold text-indigo-600 hover:text-indigo-800 hover:underline transition"
+        {/* --- KAKABUTO KA CREATE ACCOUNT TWAGONGEYE HANO HASI --- */}
+        <div className="mt-6 pt-4 border-t border-gray-100 text-center">
+          <p className="text-sm text-gray-600">
+            Niba nta konti urafungura?{' '}
+            <Link 
+              to="/register" 
+              className="font-semibold text-teal-600 hover:text-teal-700 hover:underline transition-colors"
             >
-              Create Account
-            </button>
+              Fungura konti hano (Create Account)
+            </Link>
           </p>
         </div>
+
       </div>
     </div>
   );
 }
-
-export default Login;

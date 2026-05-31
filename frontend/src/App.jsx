@@ -1,49 +1,42 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import axios from 'axios';
 import AppLayout from './component/AppLayout';
-import DashboardOverview from './pages/DashboardOverview';
-import Addsupplier from './pages/Addsupplier';
-import Addshipment from './pages/Addshipment';
-import Addelivery from './pages/Addelivery';
-import Report from './pages/Report';
-import CreateAccount from './pages/CreateAccount';
+import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
+import CreateAccount from './pages/CreateAccount';
+import AddDepartment from './pages/AddDepartment';
+import AddEmployee from './pages/AddEmployee';
+import AddSalary from './pages/AddSalary';
+import Report from './pages/Report';
+import Logout from './pages/Logout';
+
+// Configure Axios defaults to automatically send session cookies to the Express backend
+axios.defaults.baseURL = 'http://localhost:5000/api';
+axios.defaults.withCredentials = true;
 
 function App() {
-  // Itangiriro ry'amapaji (Default component node view)
-  const [currentPage, setCurrentPage] = useState('dashboard'); 
-
-  // Gucunga guhinduranya amapaji bishingiye ku mamenyu
-  const renderPage = () => {
-    switch (currentPage) {
-      case 'dashboard':
-        return <DashboardOverview onNavigate={setCurrentPage} />;
-      case 'supplier':
-        return <Addsupplier onNavigate={setCurrentPage} />;
-      case 'shipment':
-        return <Addshipment onNavigate={setCurrentPage} />;
-      case 'delivery':
-        return <Addelivery onNavigate={setCurrentPage} />;
-      case 'report':
-        return <Report onNavigate={setCurrentPage} />;
-      case 'register':
-        return <CreateAccount onNavigate={setCurrentPage} />;
-      case 'login':
-        return <Login onNavigate={setCurrentPage} />;
-      default:
-        return <DashboardOverview onNavigate={setCurrentPage} />;
-    }
-  };
-
   return (
-    /* Simbura ibyari birimo byose ubihe uyu murongo:
-      Kuko AppLayout isanzwe ifite Imenyu (Menu/Sidebar) imbere yayo, 
-      uhaherereza furemu y'amapaji gusa kugira ngo ireke kwisubiramo kabiri!
-    */
-    <AppLayout activePage={currentPage} onNavigate={setCurrentPage}>
-      <div className="p-2">
-        {renderPage()}
-      </div>
-    </AppLayout>
+    <Router>
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<CreateAccount />} />
+
+        {/* Protected Dashboard/HR System Routes */}
+        <Route path="/" element={<AppLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="add-department" element={<AddDepartment />} />
+          <Route path="add-employee" element={<AddEmployee />} />
+          <Route path="add-salary" element={<AddSalary />} />
+          <Route path="report" element={<Report />} />
+          <Route path="logout" element={<Logout />} />
+        </Route>
+
+        {/* Fallback Catch-all Route */}
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    </Router>
   );
 }
 
